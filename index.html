@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matchwise Football</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#087b50;padding:22px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+main{max-width:650px;margin:auto;padding:20px}
+.card{background:#1d293b;padding:20px;border-radius:12px;margin-bottom:18px}
+h2{color:#55dda0}
+label{display:block;margin-top:14px;font-size:14px}
+input{width:100%;padding:13px;margin-top:7px;border:1px solid #526176;border-radius:7px;background:#101827;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:20px;border:0;border-radius:8px;background:#08a66b;color:white;font-size:17px;font-weight:bold}
+.result{display:none}
+.prob{background:#101827;padding:12px;border-radius:8px;margin:10px 0}
+footer{text-align:center;color:#aab5c5;padding:25px;font-size:13px}
+small{color:#b8c5d6}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ MATCHWISE</h1>
+<p>Worldwide Football Analysis & Predictions</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Match Analysis</h2>
+<p>Enter the statistics of the two teams.</p>
+
+<label>Home Team</label>
+<input id="home" value="Team A">
+
+<label>Away Team</label>
+<input id="away" value="Team B">
+
+<label>Home team recent form points (0–15)</label>
+<input id="formH" type="number" min="0" max="15" value="11">
+
+<label>Away team recent form points (0–15)</label>
+<input id="formA" type="number" min="0" max="15" value="9">
+
+<label>Home team average goals scored</label>
+<input id="goalsH" type="number" min="0" max="10" step="0.1" value="1.8">
+
+<label>Away team average goals scored</label>
+<input id="goalsA" type="number" min="0" max="10" step="0.1" value="1.4">
+
+<label>Home team average goals conceded</label>
+<input id="conH" type="number" min="0" max="10" step="0.1" value="0.9">
+
+<label>Away team average goals conceded</label>
+<input id="conA" type="number" min="0" max="10" step="0.1" value="1.2">
+
+<button onclick="analyse()">ANALYSE MATCH</button>
+</div>
+
+<div class="card result" id="result">
+<h2>Prediction Report</h2>
+<div id="report"></div>
+</div>
+
+<div class="card">
+<h2>About Matchwise</h2>
+<p>Matchwise analyses football performance to estimate possible match outcomes.</p>
+<p><small>Predictions are estimates, not guarantees. Accuracy depends on the quality of the statistics entered.</small></p>
+</div>
+</main>
+
+<footer>Matchwise Football 1.0 © 2026</footer>
+
+<script>
+function analyse(){
+const get=id=>Number(document.getElementById(id).value);
+const home=document.getElementById("home").value.trim();
+const away=document.getElementById("away").value.trim();
+
+if(!home||!away||home.toLowerCase()===away.toLowerCase()){
+alert("Enter two different team names.");
+return;
+}
+
+const fh=get("formH"), fa=get("formA");
+const gh=get("goalsH"), ga=get("goalsA");
+const ch=get("conH"), ca=get("conA");
+
+if([fh,fa,gh,ga,ch,ca].some(x=>!Number.isFinite(x)||x<0)||fh>15||fa>15){
+alert("Please enter valid statistics. Form must be between 0 and 15.");
+return;
+}
+
+// Basic estimates using form, attack, defence and home advantage.
+const strengthH=0.45*(fh/15)+0.30*(gh/3)+0.25*(ca/3)+0.10;
+const strengthA=0.45*(fa/15)+0.30*(ga/3)+0.25*(ch/3);
+
+const total=strengthH+strengthA;
+const difference=(strengthH-strengthA)/total;
+
+const draw=Math.max(0.18,0.30-Math.abs(difference)*0.15);
+const homeWin=(1-draw)*(0.5+difference*0.5);
+const awayWin=1-draw-homeWin;
+
+const h=Math.round(homeWin*100);
+const d=Math.round(draw*100);
+const a=100-h-d;
+
+const expectedH=(gh+ca)/2+0.15;
+const expectedA=(ga+ch)/2;
+
+const scoreH=Math.max(0,Math.round(expectedH));
+const scoreA=Math.max(0,Math.round(expectedA));
+
+let winner="Draw";
+if(h>a&&h>d)winner=home;
+if(a>h&&a>d)winner=away;
+
+document.getElementById("report").innerHTML=`
+<h3>${home} vs ${away}</h3>
+<div class="prob">🏠 ${home} win: <b>${h}%</b></div>
+<div class="prob">🤝 Draw: <b>${d}%</b></div>
+<div class="prob">✈️ ${away} win: <b>${a}%</b></div>
+<h3>Most likely winner: ${winner}</h3>
+<h3>Estimated score: ${home} ${scoreH} - ${scoreA} ${away}</h3>
+<p>These are basic model estimates based on the statistics supplied, not verified historical or live match data.</p>
+`;
+document.getElementById("result").style.display="block";
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>
